@@ -1,0 +1,10 @@
+{
+  "name": "Scene scanner",
+  "short_name": "Scene scanner",
+  "description": "Google Street View, a small map, and the same spot as a 3D site.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17439b",
+  "theme_color": "#0f3079",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

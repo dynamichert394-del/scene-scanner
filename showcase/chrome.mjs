@@ -1,0 +1,24 @@
+// Serves the site to this computer only and drives a hidden Chrome, for record.mjs.
+import { spawn } from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site'), TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.webmanifest': 'application/json' };
+// What the scenes may touch inside app.js. It is added to the copy that Chrome gets, never to the site itself.
+const HOOK = '\nglobalThis.APP = { THREE, S, G, cam, orbit, scene, renderer, low, lowMesh, shell, pin, iconMat, fog, sky, base, dirty: () => dirty, W: () => W, land, shine, work, gather, setWalk, showGroups, setTime, seen, choose, sharp, fronts, street, lat, lon, shade };\n';
+// Only files that git tracks are served, so .env files cannot reach the video.
+const allowed = new Set(['index.html', 'app.js', 'core.js', 'flat.js', 'fronts.js', 'rooms.js', 'sky.js', 'street.js', 'terrain.js', 'style.css', 'icon.svg', 'manifest.webmanifest', ...fs.readdirSync(path.join(SITE, 'vendor')).map(f => 'vendor/' + f)]);
+// Pictures of the scenes go to the folder `shots` and come back from there for the cut.
+export const serve = shots => new Promise(ok => { const s = http.createServer((q, r) => { const f = new URL(q.url, 'http://x').pathname.slice(1) || 'index.html', shot = f.match(/^frames\/([a-z]+)\/(\d+|info)$/);
+  if (shot) { const p = path.join(shots, shot[1], shot[2]); if (q.method === 'POST') { fs.mkdirSync(path.dirname(p), { recursive: true }); return q.pipe(fs.createWriteStream(p)).on('finish', () => r.end()); } if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } return fs.createReadStream(p).pipe(r); }
+  if (['scenes.js', 'cut.html', 'music.js'].includes(f)) { r.writeHead(200, { 'content-type': TYPES[path.extname(f)] }); return r.end(fs.readFileSync(path.join(SITE, '..', 'showcase', f))); }
+  if (!allowed.has(f)) { r.writeHead(404); return r.end(); } let d = fs.readFileSync(path.join(SITE, f)); if (f === 'app.js') d += HOOK; r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); });
+
+const EXE = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(f => fs.existsSync(f)), rest = ms => new Promise(r => setTimeout(r, ms));
+export async function chrome(w, h, ratio = 1) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'showcase-')), c = spawn(EXE, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', '--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' }), portFile = path.join(dir, 'DevToolsActivePort');
+  while (!fs.existsSync(portFile)) await rest(200); await rest(200); const port = fs.readFileSync(portFile, 'utf8').split('\n')[0]; let t; while (!t) { await rest(200); t = await fetch(`http://127.0.0.1:${port}/json`).then(r => r.json()).then(l => l.find(x => x.type === 'page')).catch(() => null); }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const wait = {}, on = {};
+  const send = (method, params = {}) => new Promise(r => { wait[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { wait[m.id](m.result ?? m.error); delete wait[m.id]; } else on[m.method]?.(m.params); };
+  const run = async js => { const r = await send('Runtime.evaluate', { expression: `(async()=>{${js}})()`, userGesture: true, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result?.value; };
+  await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: ratio, mobile: false });
+  return { send, run, on, rest, async open(url) { await send('Page.navigate', { url }); for (let i = 0; i < 100; i++) { await rest(300); if (await run(`return !!globalThis.APP || document.title === 'cut'`).catch(() => false)) return; } throw new Error('The page did not start'); }, async close() { await Promise.race([send('Browser.close'), rest(2000)]); c.kill(); ws.close(); await rest(800); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Chrome still holds it; it lies in the temp folder */ } } };
+}

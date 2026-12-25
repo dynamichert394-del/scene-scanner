@@ -1,0 +1,30 @@
+Scene Scanner
+Copyright (c) 2026 SilentDash (GitHub: dynamichert394-del). All rights reserved.
+
+This is proprietary work. It is not open source.
+
+No permission is given to copy, change, publish, distribute, host, sell,
+sublicense or build other works from any part of it, including the source
+code, design, texts, documentation, music and video, without written
+permission from the copyright holder beforehand.
+
+You may use the website that the copyright holder publishes, as a visitor,
+in a normal browser. You may also download the video in showcase/ and watch
+it yourself. Rights that the law gives you, and rights that you gave
+or received under the terms of a hosting service such as GitHub, stay as
+they are.
+
+Removing or changing this notice, or presenting this work as your own, is not
+allowed.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. AS FAR AS THE LAW
+ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY DAMAGE FROM ITS USE.
+
+Parts by others
+
+This notice does not cover work by others. It keeps its own terms:
+- everything in site/vendor/, such as three.js (MIT, see
+  site/vendor/three-LICENSE.txt)
+- map data (c) OpenStreetMap contributors, Open Database License (ODbL)
+- Google Street View and Google Maps pictures (c) Google, also in the video
+- fonts, map tiles, photos and other data loaded from outside services

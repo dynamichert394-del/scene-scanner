@@ -1,0 +1,79 @@
+:root{color-scheme:light;--blue:#17439b;--deep:#0f3079;--paper:#fff;--ink:#101a33;--mute:#4c5875;--line:#cdd6ea;--red:#e5383b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}h3{font-size:19px;margin-bottom:6px}p{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:16px max(16px,2vw);background:var(--deep);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--blue)}
+#stage{position:relative;height:calc(100vh - 74px - var(--bar,0px));min-height:520px;overflow:hidden;color:#fff}
+#gl,#gbox,#tops{position:absolute;inset:0;width:100%;height:100%}#gmap,#stage>#map{position:absolute;inset:68px 0 0}#mini>#map{position:absolute;inset:0}#gl canvas{display:block;touch-action:none}#map{z-index:0;overflow:hidden;background:#cfd9e6}
+#views{position:absolute;z-index:2;top:12px;left:12px;right:64px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}#views>*{pointer-events:auto}
+#tools{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;gap:4px}
+#status{position:absolute;z-index:2;left:12px;max-width:min(460px,calc(100% - 330px));background:var(--deep);padding:6px 12px;border-radius:4px}#status{bottom:12px}#status:empty{display:none}
+aside{background:var(--paper);padding:20px;overflow:auto;height:calc(100vh - 74px - var(--bar,0px));min-height:520px;display:grid;gap:28px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.row>*{flex:1 1 auto}.row>input:not(.file){flex:1 1 140px}
+button,.btn{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;padding:9px 14px;border:1.5px solid var(--blue);border-radius:4px;background:#fff;color:var(--blue);cursor:pointer;text-align:center}.btn{display:grid;place-items:center}
+button:hover,.btn:hover{background:#e6edfb}.main,button[aria-pressed=true]{background:var(--blue);color:#fff}.main:hover{background:var(--deep)}
+#stage button[aria-pressed=true]{background:var(--red);border-color:var(--red)}button:disabled{opacity:.5;cursor:default}
+:focus-visible,.file:focus-visible+*{outline:3px solid var(--red);outline-offset:2px}
+.file{position:absolute;width:1px;height:1px;opacity:0;flex:none!important}
+input:not([type=range]):not([type=checkbox]):not(.file),select{font:16px Barlow,sans-serif;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:4px;color:var(--ink);background:#fff}
+label:not(.btn){display:block;margin-bottom:6px}output{float:right;font-weight:600}input[type=range]{width:100%;height:28px;accent-color:var(--blue)}
+.note{color:var(--mute);font-size:15px;margin-bottom:14px}summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:600}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px}a{color:var(--blue);display:inline-block;padding:6px 0}
+#osint{padding:clamp(28px,4vw,56px) max(16px,2vw);background:#e6edfb}#osint>p{max-width:68ch;margin-bottom:24px}
+#tools2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px 36px}#tools2 a{display:block;border-bottom:1px solid #b9c7e6}
+footer a{color:#fff;padding:0}#rights{margin:12px 0 0}footer{background:var(--deep);color:#fff;padding:20px max(16px,2vw);font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#stage{height:68vh;min-height:440px}aside{height:auto;min-height:0}h1{font-size:28px}#status{bottom:64px;max-width:calc(100% - 24px)}}
+#tools[hidden]~#status{bottom:12px}
+#gmap{background:#cfd9e6}#gbox:not(.ready)::before{content:"Loading Street View\2026";position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#12307a}
+#gbox iframe,#tops iframe{opacity:0}#gbox iframe[data-ok],#tops iframe[data-ok]{opacity:1}#gbox iframe.out,#tops iframe.out{opacity:0;transition:opacity .28s}
+#gbox iframe,#tops iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#credit{position:absolute;z-index:2;right:12px;bottom:64px;max-width:60%;font-size:13px;background:var(--deep);padding:4px 10px;border-radius:4px}#credit a{color:#fff;padding:0}#credit:empty{display:none}
+@media(max-width:860px){#credit{bottom:auto;top:120px;left:12px;right:auto;max-width:calc(100% - 24px)}}
+#pad{position:absolute;z-index:3;left:12px;bottom:36px;display:grid;grid-template-columns:repeat(3,48px);gap:4px}#pad button{padding:0;height:48px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,.86)}
+#pad:not([hidden])~#status{left:176px;bottom:64px;max-width:min(420px,calc(100% - 188px))}#credit{font-size:13px}
+@media(max-width:860px){#views{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none}#views button{flex:none}#credit{top:auto;bottom:64px;left:auto;right:12px;max-width:calc(100% - 188px)}#pad:not([hidden])~#status{bottom:148px;left:12px;max-width:calc(100% - 24px)}}
+#credit summary{padding:0;margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#credit:empty{display:none}
+#credit details{margin:0;padding:0;border:0}
+#credit summary,#credit a{min-height:0}@media(max-width:520px){#pad:not([hidden])~#tools #reset{display:none}}
+#mini{position:relative;height:280px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:4px;overflow:hidden}
+#at{width:100%;margin-bottom:8px;font-weight:600}
+#compass{display:flex;align-items:center;gap:16px;margin-bottom:12px}#dial{position:relative;flex:none;width:96px;height:96px;cursor:grab;touch-action:none;border-radius:50%}#rose{width:100%;height:100%;display:block}#rose circle{fill:#fff;stroke:#17439b;stroke-width:2}#rose g{stroke:#17439b;stroke-width:1.2}#rose .n{fill:#e5383b}#rose .s{fill:#8fa0bd}#rose text{font-size:13px;font-weight:700;text-anchor:middle;fill:#102f7a;stroke:#fff;stroke-width:3px;paint-order:stroke}#dial i{position:absolute;left:50%;top:-5px;margin-left:-6px;border:6px solid transparent;border-top:10px solid #e5383b;pointer-events:none}#bearing{float:none;font-size:20px}
+#lens ol{margin:0;padding-left:20px;display:grid;gap:10px}#searches{display:inline-flex}
+#me{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;pointer-events:none;fill:#e5383b;stroke:#fff;stroke-width:2.5}
+#sheet{position:absolute;inset:0 0 18px;cursor:crosshair;touch-action:none;clip-path:polygon(150px 0,100% 0,100% 100%,0 100%,0 50px,150px 50px)}#sheet:focus-visible{clip-path:none;outline-offset:-3px}
+#zoom{position:absolute;right:8px;bottom:20px;display:grid;gap:4px}#zoom button,#kind{min-height:0;padding:0;width:44px;height:44px;font-size:22px;line-height:1}#kind{position:absolute;left:8px;bottom:20px;width:auto;height:50px;padding:0 12px;font-size:15px}#stage:has(>#map)>#status{bottom:84px}
+/* Google's 3D map must keep its size while hidden. With display:none during loading, its picture stays one pixel wide. */
+.photos #tools{top:12px;right:64px;bottom:auto}.photos #walk{display:none}
+@media(max-width:860px){#tools{flex-wrap:wrap;justify-content:flex-end;left:12px}.photos #tools{top:76px;right:64px;justify-content:flex-start}.photos #tools #reset{display:block!important}}
+@media(max-width:520px){#tools:has(#swap:not([hidden]))~#credit{bottom:112px}.photos #tools button{padding-left:9px;padding-right:9px}}
+@media(max-width:860px){.photos #tools{top:146px}}
+#stage:has(>#credit:not([hidden]))>#status{left:12px;bottom:148px}@media(max-width:860px){#stage:has(>#credit:not([hidden]))>#status{bottom:190px}}
+#no3d{position:absolute;z-index:1;top:180px;left:16px;max-width:min(440px,calc(100% - 32px));padding:14px;background:var(--deep);border-radius:4px}
+/* The time bar above the map */
+body:has(>#sun:not([hidden])){--bar:105px}
+#sun{display:flex;align-items:center;gap:20px;height:105px;padding:0 max(16px,2vw);background:var(--paper);border-bottom:1px solid var(--line)}
+#face{flex:none;width:88px;height:88px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#face:active{cursor:grabbing}#face>circle{fill:#fff;stroke:var(--blue);stroke-width:2.5}#face text{font-size:12px;font-weight:600;text-anchor:middle;fill:var(--ink)}#face path{stroke:var(--deep);stroke-width:4.5;stroke-linecap:round}#face #mh{stroke:var(--red);stroke-width:2.5}#face .pin{fill:var(--deep);stroke:none}
+#now{flex:none;width:250px}#clock{float:none;display:block;margin-bottom:4px}#now label{display:flex;align-items:center;gap:8px;margin:0;color:var(--mute)}
+#day{flex:1}#day p{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;line-height:1}#play{flex:none;display:flex;gap:8px}#run{min-width:98px}#play select{border-color:var(--blue);color:var(--blue);font-weight:600;cursor:pointer}
+#hour{display:block;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,var(--blue) var(--at,0%),var(--line) 0) center/100% 4px no-repeat;cursor:pointer}
+#hour::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--blue)}#hour::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--blue)}
+@media(max-width:860px){#sun{flex-wrap:wrap;height:auto;gap:4px 12px;padding:10px 16px}#now{flex:1 1 0;width:auto}#face{width:80px;height:80px}#day{order:1;flex:1 0 100%}#play{order:2;flex:1 0 100%}#play>*{flex:1}}
+/* On a phone the buttons stay beside the arrows, not on them. */
+@media(max-width:520px){body:not(.photos) #tools{left:176px}#now label{font-size:0;gap:0}}
+#help h3{margin-top:8px}
+#full{position:absolute;z-index:3;top:12px;right:12px;width:44px;padding:0;display:grid;place-items:center}#full svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.5}
+.full :is(header,#osint,footer){display:none}.full body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.full main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr)}.full #stage{height:100%;min-height:0}
+/* The side panel keeps its width, because the small map in it is measured while it follows. */
+.full aside{position:absolute;visibility:hidden;width:360px;height:0;min-height:0;padding:0;overflow:hidden}
+/* On phones the picture has the whole screen. */
+@media(max-width:600px),(max-height:500px){.full #sun{display:none}}
+/* Photo mode: only the picture. Its two buttons show for a moment after a tap. */
+.photo :is(#sun,#views,#full,#pad,#tools,#credit,#status,#mid){display:none!important}
+#shoot{display:none;position:absolute;z-index:4;left:0;right:0;bottom:24px;justify-content:center;gap:8px;pointer-events:none}.photo #shoot.on{display:flex}#shoot button{pointer-events:auto}
+.snapped #gl{animation:snapped .25s}@keyframes snapped{from{opacity:.15}}
+@media not all and (any-pointer:fine){:is(#photo,#shoot) span{display:none}}
+.photos #photo{display:none}
+#mid{position:absolute;z-index:2;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(15,48,121,.8);pointer-events:none}

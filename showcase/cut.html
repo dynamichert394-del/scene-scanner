@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap"></head><body><script src="music.js"></script><script>
+/* Puts the pictures of record.mjs together: titles, captions, and an MP4 file (H.264 with AAC sound). */
+const FPS = 30, W = 1920, H = 1080, out = {};
+const GOOGLE = 'Street View pictures © Google, shown in its own frame', OSM = 'Building shapes and heights © OpenStreetMap contributors (ODbL). Fronts are drawn, not photos.';
+// Lengths are in pictures: 20 are one beat, 10 a half beat. take lists [scene, picture].
+const run = (name, from, n = 20) => Array.from({ length: n }, (_, i) => [name, from + i]), GOOGLE_OSM = 'Street View pictures © Google. Buildings © OpenStreetMap contributors (ODbL). Fronts are drawn, not photos.', beats = n => n * TICK;
+const PARTS = [
+  { title: 'Scene Scanner', sub: 'A 3D site demo, cut on the beat', small: 'A real place, rebuilt in the browser', seconds: beats(4), steps: [0, 1, 2, 3] },
+  { take: [2, 125, 176, 219, 262, 313, 416].flatMap(i => run('street', i)), head: 'Start: 3D Street View', text: 'Look all the way round: 360° in Google Street View', credit: GOOGLE },
+  { take: [15, 80, 130, 205, 230].flatMap(i => run('change', i)), credit: GOOGLE_OSM, caps: [[0, 'Same spot, one click', 'From Street View to 3D site'], [beats(3), 'Photo mode', 'One key (P) hides everything else']] },
+  { take: run('rise', 0, 320), credit: OSM, caps: [[0, '1. Real outlines', 'Footprints of the real buildings, from OpenStreetMap'], [beats(4), '2. Polygons', 'Each outline is raised to the height of the building'], [beats(8), '3. Solid models', 'One group of buildings in red, so you can follow it'], [beats(12), '4. Drawn fronts', 'Windows, shops and roofs are drawn by code. No photos are used.']] },
+  { take: run('drop', 0, 320), credit: OSM, caps: [[0, 'Look from anywhere', 'Every building is a 3D model, on all sides'], [beats(8), 'Real sun, real shadows', 'For this place and this time, with drifting clouds']] },
+  { take: run('hours', 0, 480), head: '24 hours in 24 ticks', text: 'One tick, one hour: sun, shadows, sky and room lights', credit: OSM, dial: true },
+  { take: Array.from({ length: 320 }, (_, i) => [Math.floor(i / (i < 160 ? 20 : 10)) % 2 ? 'streetnight' : 'streetday', i]), credit: OSM, caps: [[0, 'Day. Night. Day. Night.', 'The same step on the same street']] },
+  { take: run('evening', 0, 160), poster: 130, head: 'City lights after dark', text: 'Rooms, street lamps and neon light up the evening', credit: OSM },
+  { take: [['street', 5], ['rise', 60], ['rise', 150], ['rise', 230], ['rise', 300], ['drop', 0], ['hours', 145], ['hours', 245], ['streetday', 100], ['streetnight', 110], ['hours', 365], ['drop', 60], ['evening', 20], ['streetnight', 250], ['drop', 200], ['evening', 140]].flatMap(([n, i]) => run(n, i, 10)), credit: GOOGLE_OSM },
+  { title: 'Scene Scanner', sub: 'scene-scanner-3d.vercel.app', small: 'Runs in the browser. Nothing to install.', foot: 'Street View pictures © Google. Map data © OpenStreetMap contributors (ODbL), tiles by OpenFreeMap. Built with three.js. Orchestra: VSCO 2 CE (CC0).', seconds: beats(8) },
+];
+const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = cv.getContext('2d', { alpha: false }), ramp = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t);
+const word = (text, x, y, font, color = '#fff', align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(text, x, y); }, HEAD = "'Barlow Semi Condensed', sans-serif", BODY = "Barlow, sans-serif";
+// steps: the beats at which bar, title and the two lines come in.
+function card(p, s) { const on = k => !p.steps || s >= beats(p.steps[k]) - .001; g.fillStyle = '#102f78'; g.fillRect(0, 0, W, H); g.fillStyle = '#e5383b'; if (on(0)) g.fillRect(160, 392, 120, 10); if (on(1)) word(p.title, 156, 540, '700 132px ' + HEAD); if (on(2)) word(p.sub, 160, 630, '500 56px ' + BODY); if (on(3)) word(p.small, 160, 706, '400 40px ' + BODY, '#c9d6f2'); if (p.foot) word(p.foot, 160, 980, '400 26px ' + BODY, '#c9d6f2'); }
+function caption(p, s, info, band) {
+  const y = band ? 914 : 866;
+  let [head, text, from] = [p.head, p.text, 0]; for (const c of p.caps || []) if (s >= c[0] - .001) [from, head, text] = c; const a = ramp((s - from) / .12);
+  if (head) { g.font = '600 30px ' + BODY; const wide = g.measureText(text).width; g.font = '700 50px ' + HEAD; const w = Math.max(wide, g.measureText(head).width) + 72; g.fillStyle = 'rgba(16,47,120,.93)'; g.fillRect(60, y, w, 142); g.fillStyle = '#e5383b'; g.fillRect(60, y, 10, 142);
+  g.globalAlpha = a; word(head, 96, y + 62, '700 50px ' + HEAD); word(text, 96, y + 112, '600 30px ' + BODY, '#dbe5fa'); g.globalAlpha = 1; }
+  g.font = '500 22px ' + BODY; const cw = g.measureText(p.credit).width; g.fillStyle = 'rgba(12,18,34,.72)'; g.fillRect(W - cw - 48, H - 46, cw + 48, 46); word(p.credit, W - 24, H - 15, '500 22px ' + BODY, '#fff', 'right');
+  if (p.dial) { const m = info[1], h = m / 60 | 0, x = 1730, Y = 180, hand = (turn, long, wide, color) => { const a = turn * Math.PI * 2; g.strokeStyle = color; g.lineWidth = wide; g.beginPath(); g.moveTo(x, Y); g.lineTo(x + Math.sin(a) * long, Y - Math.cos(a) * long); g.stroke(); }; g.lineCap = 'round'; g.fillStyle = 'rgba(16,47,120,.93)'; g.beginPath(); g.arc(x, Y, 132, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, Y, 118, 0, 7); g.fill();
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.strokeStyle = '#17439b'; g.lineWidth = k % 3 ? 4 : 9; g.beginPath(); g.moveTo(x + Math.sin(a) * 94, Y - Math.cos(a) * 94); g.lineTo(x + Math.sin(a) * 108, Y - Math.cos(a) * 108); g.stroke(); } hand(m / 720, 62, 12, '#102f78'); hand(m % 60 / 60, 92, 7, '#e5383b'); g.fillStyle = '#102f78'; g.beginPath(); g.arc(x, Y, 10, 0, 7); g.fill();
+    g.fillStyle = 'rgba(16,47,120,.93)'; g.fillRect(x - 132, Y + 148, 264, 78); word(`${h % 12 || 12}:${String(m % 60 | 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, x, Y + 206, '700 54px ' + HEAD, '#fff', 'center'); }
+}
+async function cut() {
+  const song = await music(); // first, so that a failed download shows at once
+  await Promise.all(['700 50px ' + HEAD, '600 30px ' + BODY, '500 22px ' + BODY, '400 40px ' + BODY].map(f => document.fonts.load(f)));
+  const known = {}, infoOf = async name => known[name] ??= await fetch(`frames/${name}/info`).then(r => r.json());
+  // info: [picture, minute of the day, scene]
+  for (const p of PARTS) { if (p.take) { p.info = []; for (const [name, i] of p.take) { const l = await infoOf(name); p.info.push([...l[Math.min(i, l.length - 1)].concat(null).slice(0, 2), name]); } } else p.info = Array.from({ length: Math.round(p.seconds * FPS) }, (_, i) => [i]); }
+  const get = (p, i) => p.info[i][2] && fetch(`frames/${p.info[i][2]}/${p.info[i][0]}`).then(r => r.blob()).then(createImageBitmap);
+  const draw = async (p, i, pic) => { if (!pic) return card(p, i / FPS); const b = await pic, band = ['street', 'change'].includes(p.info[i][2]); /* The page gets smaller and the caption stands below it, so that it hides neither Google's credit nor a button. */ if (band) { g.fillStyle = '#0c1f4d'; g.fillRect(0, 0, W, H); g.drawImage(b, 168, 0, 1584, 891); } else g.drawImage(b, 0, 0, W, H); b.close(); caption(p, i / FPS, p.info[i], band); };
+  const chunks = []; let setup, bad; const enc = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) setup ??= new Uint8Array(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({ d, key: c.type === 'key', t: c.timestamp }); }, error: e => { bad = e; } });
+  enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 3.6e6, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } });
+  let n = 0; for (const p of PARTS) {
+    const ahead = []; for (let i = 0; i < p.info.length; i++) {
+      while (ahead.length < 8 && i + ahead.length < p.info.length) ahead.push(get(p, i + ahead.length)); await draw(p, i, ahead.shift());
+      if (i === p.poster) out.poster = cv.toDataURL('image/jpeg', .88).split(',')[1];
+      const f = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(f, { keyFrame: n % 60 === 0 }); f.close(); n++; while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4)); if (bad) throw bad;
+    }
+  }
+  await enc.flush(); if (bad) throw bad; if (chunks.some((c, i) => i && c.t <= chunks[i - 1].t)) throw new Error('Pictures out of order'); const tracks = [{ chunks, setup, per: FPS, step: 1000, scale: FPS * 1000 }, await soundTrack(song, n / FPS)], file = mp4(tracks); out.video = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(new Blob([file])); });
+  return { pictures: n, seconds: n / FPS, megabytes: +(file.length / 1e6).toFixed(1) };
+}
+async function soundTrack(a, seconds) {
+  const rate = a.sampleRate, chunks = []; if (Math.abs(a.duration - seconds) > .01) throw new Error(`Music ${a.duration} s, pictures ${seconds} s`); let setup, bad;
+  const enc = new AudioEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) setup ??= new Uint8Array(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({ d, key: true }); }, error: e => { bad = e; } }); enc.configure({ codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: 2, bitrate: 192000 });
+  for (let i = 0; i < a.length; i += 4800) { const n = Math.min(4800, a.length - i), data = new Float32Array(n * 2); for (const k of [0, 1]) data.set(a.getChannelData(k).subarray(i, i + n), k * n); enc.encode(new AudioData({ format: 'f32-planar', sampleRate: rate, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / rate * 1e6), data })); }
+  await enc.flush(); if (bad) throw bad; return { chunks, setup, per: 47, step: 1024, scale: rate };
+}
+// The smallest MP4 file that players accept: H.264 pictures and, if given, AAC sound. The index comes first so that it starts at once on the web, and sound lies next to its pictures.
+function mp4(tracks) {
+  const u32 = (...v) => v.flatMap(x => [x >>> 24, x >>> 16 & 255, x >>> 8 & 255, x & 255]), u16 = (...v) => v.flatMap(x => [x >> 8, x & 255]), str = s => [...s].map(c => c.charCodeAt()), join = a => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+  const box = (type, ...parts) => { const b = join(parts.map(x => x instanceof Uint8Array ? x : Uint8Array.from(x))); return join([Uint8Array.from([...u32(b.length + 8), ...str(type)]), b]); }, full = (type, v, ...p) => box(type, u32(v), ...p), z = n => new Array(n).fill(0), matrix = u32(65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000);
+  const media = [], order = []; for (const t of tracks) { t.groups = []; for (let i = 0; i < t.chunks.length; i += t.per) { const g = { t, at: i * t.step / t.scale, data: t.chunks.slice(i, i + t.per).map(c => c.d) }; t.groups.push(g); order.push(g); } } order.sort((a, b) => a.at - b.at); let size = 8; for (const g of order) { g.pos = size; for (const d of g.data) { size += d.length; media.push(d); } }
+  const ms = t => Math.round(t.chunks.length * t.step / t.scale * 1000), long = Math.max(...tracks.map(ms));
+  const trak = (t, k, at) => { const N = t.chunks.length, G = t.groups.length, rest = t.groups.at(-1).data.length, pic = !k; return box('trak', full('tkhd', 3, u32(0, 0, k + 1, 0, ms(t)), z(8), u16(0, 0, pic ? 0 : 256, 0), matrix, pic ? u32(W * 65536, H * 65536) : z(8)),
+    box('mdia', full('mdhd', 0, u32(0, 0, t.scale, N * t.step), u16(0x55c4, 0)), full('hdlr', 0, u32(0), str(pic ? 'vide' : 'soun'), z(12), str(pic ? 'video\0' : 'sound\0')), box('minf', pic ? full('vmhd', 1, z(8)) : full('smhd', 0, z(4)), box('dinf', full('dref', 0, u32(1), full('url ', 1))), box('stbl',
+      full('stsd', 0, u32(1), pic ? box('avc1', z(6), u16(1), z(16), u16(W, H), u32(0x480000, 0x480000, 0), u16(1), z(32), u16(24, 0xffff), box('avcC', t.setup))
+        : box('mp4a', z(6), u16(1), z(8), u16(2, 16, 0, 0), u32(t.scale * 65536), full('esds', 0, [3, 23 + t.setup.length], u16(2), [0, 4, 15 + t.setup.length, 0x40, 0x15, 0, 0, 0], u32(192000, 192000), [5, t.setup.length], t.setup, [6, 1, 2]))),
+      full('stts', 0, u32(1, N, t.step)), ...(pic ? [full('stss', 0, u32(t.chunks.filter(c => c.key).length, ...t.chunks.flatMap((c, i) => c.key ? [i + 1] : [])))] : []),
+      full('stsc', 0, rest === t.per || G === 1 ? u32(1, 1, rest, 1) : u32(2, 1, t.per, 1, G, rest, 1)), full('stsz', 0, u32(0, N, ...t.chunks.map(c => c.d.length))), full('stco', 0, u32(G, ...t.groups.map(g => at + g.pos))))))); };
+  const moov = at => box('moov', full('mvhd', 0, u32(0, 0, 1000, long, 65536), u16(256, 0), z(8), matrix, z(24), u32(tracks.length + 1)), ...tracks.map((t, k) => trak(t, k, at)));
+  const head = box('ftyp', str('isom'), u32(512), str('isomiso2avc1mp41')); return join([head, moov(head.length + moov(0).length), Uint8Array.from([...u32(size), ...str('mdat')]), ...media]);
+}
+document.title = 'cut';
+</script></body></html>

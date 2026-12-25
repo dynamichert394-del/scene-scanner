@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scene scanner</title>
+<meta name="description" content="Walk Google Street View with a live small map, and see the same spot as a 3D site.">
+<link rel="preconnect" href="https://www.google.com"><link rel="preconnect" href="https://maps.gstatic.com"><link rel="preconnect" href="https://streetviewpixels-pa.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/":"./vendor/"}}</script>
+</head><body>
+<header><h1>Scene scanner</h1><p>Google Street View, a small map, and the same spot as a 3D site.</p></header>
+<section id="sun" class="plain" aria-label="Time of day in 3D site" hidden>
+  <svg id="face" viewBox="0 0 100 100" aria-hidden="true"><title>Drag the hands to change the time</title><circle cx="50" cy="50" r="48"/><g id="marks"></g><path id="hh" d="M50 54V27"/><path id="mh" d="M50 56V13"/><circle class="pin" cx="50" cy="50" r="3.5"/></svg>
+  <div id="now"><output id="clock"></output><label>Set time <input type="time" id="time" aria-label="Set time"></label></div>
+  <div id="day"><input type="range" id="hour" min="0" max="1439" aria-label="Time of day"><p aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></p></div>
+  <div id="play"><button id="run">❚❚ Pause</button><button id="live">Go live</button><select id="speed" aria-label="Speed of time" title="Speed of time"><option value="1">Speed 1×</option><option value="2">Speed 2×</option><option value="5">Speed 5×</option><option value="10">Speed 10×</option><option value="20">Speed 20×</option><option value="50">Speed 50×</option><option value="100">Speed 100×</option></select></div>
+</section>
+<main>
+<section id="stage" aria-label="Viewer">
+  <nav id="views" aria-label="Views"></nav>
+  <button id="full" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <div id="gl" hidden><p id="no3d" hidden>The browser stopped its 3D graphics (WebGL). Reload the page to see 3D site again. 3D Street View and Map still work.</p></div><div id="gmap" hidden><div id="gbox"></div></div><div id="map"><div id="tops"></div><svg id="me" viewBox="-30 -30 60 60" aria-hidden="true" hidden><path d="M0-28L8-6H-8z"/><circle r="8"/></svg>
+    <div id="sheet" tabindex="0" role="application" aria-label="Map from above. Click to pick a place. Arrow keys move it, plus and minus zoom, Enter picks the middle."></div>
+    <button id="kind">Roads</button><div id="zoom"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">&minus;</button></div></div>
+  <div id="pad" hidden><button data-k="ArrowLeft" aria-label="Turn left" title="Turn left">&#8630;</button><button data-k="KeyW" aria-label="Walk forward" title="Walk forward">&#8593;</button><button data-k="ArrowRight" aria-label="Turn right" title="Turn right">&#8631;</button><button data-k="KeyA" aria-label="Step left" title="Step left">&#8592;</button><button data-k="KeyS" aria-label="Walk back" title="Walk back">&#8595;</button><button data-k="KeyD" aria-label="Step right" title="Step right">&#8594;</button></div>
+  <div id="tools" hidden><button id="reset">Reset view</button><button id="swap">Street photos</button><button id="lock" aria-pressed="false" title="Look around with the mouse alone. Ctrl locks and frees it" hidden>Lock mouse (Ctrl)</button><button id="photo" title="Hide everything and take pictures. P opens it and takes a picture">Photo mode<span> (P)</span></button><button id="walk" aria-pressed="false" title="First person view. It stays on when you change to 3D Street View and back">Walk</button></div>
+  <div id="shoot" role="group" aria-label="Photo mode"><button id="snap" class="main">Take picture<span> (P)</span></button><button id="leave">Exit<span> (Esc)</span></button></div>
+  <i id="mid" aria-hidden="true" hidden></i>
+  <div id="credit" class="plain" hidden>Buildings © OpenStreetMap contributors. Fronts are drawn, not photos.</div>
+  <p id="status" role="status"></p>
+</section>
+<aside>
+  <section><h2>Go to a place</h2>
+    <form id="find" class="row"><input id="q" aria-label="Address, coordinates or Google Maps link" placeholder="Address, lat, lon or Google Maps link"><button class="main">Find</button></form>
+    <div class="row"><button id="here" aria-pressed="false">Follow my location</button><label class="btn" for="own">Find by photo</label><input class="file" id="own" type="file" accept="image/*"></div>
+    <div id="lens" hidden><h3>Find by photo</h3><p id="lensInfo" class="note"></p>
+      <ol><li><button id="copyImg">Copy photo</button></li><li>Open an image search and paste it there: <span id="searches" class="links"></span></li><li>Paste the coordinates or Google Maps link you find into the box above.</li></ol></div>
+  </section>
+  <section id="you" hidden><h2>You are here</h2>
+    <div id="mini" hidden></div>
+    <form id="spot"><input id="at" aria-label="Your latitude, longitude. Change it to move there" autocomplete="off" spellcheck="false"><div class="row"><button class="main">Go</button><button type="button" id="copy">Copy</button><button type="button" id="back">Back to start</button></div></form>
+    <div id="compass"><div id="dial" role="slider" tabindex="0" aria-label="Direction you face" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><svg id="rose" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><g><path d="M50 5v8" transform="rotate(0 50 50)"/><path d="M50 5v4" transform="rotate(15 50 50)"/><path d="M50 5v4" transform="rotate(30 50 50)"/><path d="M50 5v4" transform="rotate(45 50 50)"/><path d="M50 5v4" transform="rotate(60 50 50)"/><path d="M50 5v4" transform="rotate(75 50 50)"/><path d="M50 5v8" transform="rotate(90 50 50)"/><path d="M50 5v4" transform="rotate(105 50 50)"/><path d="M50 5v4" transform="rotate(120 50 50)"/><path d="M50 5v4" transform="rotate(135 50 50)"/><path d="M50 5v4" transform="rotate(150 50 50)"/><path d="M50 5v4" transform="rotate(165 50 50)"/><path d="M50 5v8" transform="rotate(180 50 50)"/><path d="M50 5v4" transform="rotate(195 50 50)"/><path d="M50 5v4" transform="rotate(210 50 50)"/><path d="M50 5v4" transform="rotate(225 50 50)"/><path d="M50 5v4" transform="rotate(240 50 50)"/><path d="M50 5v4" transform="rotate(255 50 50)"/><path d="M50 5v8" transform="rotate(270 50 50)"/><path d="M50 5v4" transform="rotate(285 50 50)"/><path d="M50 5v4" transform="rotate(300 50 50)"/><path d="M50 5v4" transform="rotate(315 50 50)"/><path d="M50 5v4" transform="rotate(330 50 50)"/><path d="M50 5v4" transform="rotate(345 50 50)"/></g><path class="n" d="M50 20l7 30H43z"/><path class="s" d="M50 80l7-30H43z"/><text x="50" y="19">N</text><text x="50" y="19" transform="rotate(90 50 50)">E</text><text x="50" y="19" transform="rotate(180 50 50)">S</text><text x="50" y="19" transform="rotate(270 50 50)">W</text></svg><i></i></div><output id="bearing">0° N</output></div>
+    <dl id="facts"></dl><div id="links" class="links"></div>
+    <details id="cinfo" class="plain"><summary>3D data here</summary><dl id="cdata"></dl><button id="refetch">Load again from here</button></details>
+  </section>
+  <section><details id="help"><summary>Help: moving around</summary>
+      <h3>3D Street View</h3><p class="note">Drag the picture to look around and click it to walk, as in Google Maps. Google does not report those moves, so these coordinates, the small map and 3D site stay at the last spot set here. The arrow buttons move that spot, and Go returns to it. Click the small map to jump. Google shows its nearest photo, which can be a few metres away.</p>
+      <h3>3D site</h3><p class="note">Drag to move over the map, right-drag to turn, scroll to zoom. With fingers: one moves, two turn and zoom. Walk puts you on the street in first person. It stays on when you change to 3D Street View and back, so you can compare both at eye level. Walk again or Reset view brings you back above it. W A S D or the arrow keys move you, Q and E turn, Shift goes faster from above. In a walk, Lock mouse or the Ctrl key turns the view with the mouse alone, and Ctrl or Esc frees it. Blue bus signs mark bus stops. The corner button at the top right fills the screen, and Esc leaves it.</p>
+      <h3>Photo mode</h3><p class="note">The Photo mode button or the P key fills the screen and hides the clock and all buttons. You can still move and look around. Press P again to save a picture. Without a keyboard, tap the picture once to see Take picture and Exit for a moment. Esc leaves.</p>
+      <h3>Time</h3><p class="note">Drag the clock hands or the slider, or type a time. Play lets the time run on, and Speed makes it run up to 100 times as fast. Go live returns to the present time of that place.</p>
+      <h3>Map</h3><p class="note">Click to pick a place. Arrow keys move the map, plus and minus zoom.</p></details>
+  </section>
+</aside>
+</main>
+<section id="osint"><h2>Find where a photo was taken</h2><p>Most shared photos have their GPS data removed. These free tools help from there. They open separately, and you choose what to upload.</p><div id="tools2"></div></section>
+<footer>Maps and Street View by Google, in its own frames. Address search and plain 3D buildings © OpenStreetMap contributors. Building fronts are drawn, not photos. Building heights are estimates where none is mapped. Ground heights from Mapzen terrain tiles, time zones from Open-Meteo.
+<p id="rights"><strong>© 2026 SilentDash. All rights reserved.</strong> You may use this site as a visitor. Copying, changing or publishing its code, design, texts or videos needs written permission. Parts by others keep their own terms. <a href="https://github.com/dynamichert394-del/scene-scanner/blob/main/LICENSE" target="_blank" rel="noopener">Read the licence</a></p></footer>
+<script src="vendor/exifr.js" defer></script>
+<script type="module" src="app.js"></script>
+</body></html>
