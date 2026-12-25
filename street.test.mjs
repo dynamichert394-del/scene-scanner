@@ -69,3 +69,5 @@ for (const [h, blinks] of [[.1, 0], [.4, 1], [.9, 2]]) { let n = 0, up = false, 
 // A wall pixel takes the mean of four dots, so that a thin white frame does not flash up.
 { const { between } = await import('./site/flat.js'), hex = v => v.toString(16); assert.equal(hex(between(0xffffff, 0xffffff, 0xffffff, 0xffffff, 99, 7)), 'ffffff'); assert.equal(hex(between(0x102030, 0xffffff, 0, 0, 0, 0)), '102030'); assert.equal(hex(between(0xffffffff, 0xff000000, 0xffffffff, 0xff000000, 128, 128)), '7f7f7f'); }
 console.log('street ok');
+// Workers without WebGL share a picture: the bands cover every row once, and a slow band gets fewer rows.
+{ const { share } = await import('./site/flat.js'); let cuts = [0, 100, 200, 300]; for (let i = 0; i < 20; i++) cuts = share(cuts, cuts.slice(1).map((c, k) => { let t = 0; for (let y = cuts[k]; y < c; y++) t += y < 100 ? 4 : 1; return t; }), 300); assert.ok(Math.abs(cuts[1] - 50) < 6 && Math.abs(cuts[2] - 100) < 6, 'equal work: ' + cuts); assert.deepEqual(share([0, 1, 2, 3], [0, 0, 9], 3), [0, 1, 2, 3], 'no band is empty'); }

@@ -45,7 +45,7 @@ Bus stops come from the map, with their names. In 3D site each has a hut, a benc
 
 ### Phones and weak computers
 
-3D site runs in the browser, with nothing to install. Browsers that support it also offer "Install" or "Add to Home screen" (`manifest.webmanifest`). It still needs the internet. Phones start with less detail, and a slow device goes down in steps by itself (`LEVELS` in `site/app.js`). Without WebGL the page draws the same buildings, windows, parks, trees, roads and mountains with the processor. There are no shadows then. While the view moves, the picture has 70 % of its sharpness and updates up to about 20 times a second, less often on slow computers. It is drawn in full as soon as the view rests.
+3D site runs in the browser, with nothing to install. Browsers that support it also offer "Install" or "Add to Home screen" (`manifest.webmanifest`). It still needs the internet. Phones start with less detail, and a slow device goes down in steps by itself (`LEVELS` in `site/app.js`). Without WebGL the page draws the same buildings, windows, parks, trees, roads and mountains with the processor. There are no shadows then. Several workers share each picture, one band of rows each, so it has full sharpness also while the view moves. How often it updates depends on the computer.
 
 Trees stand where the map has woods, parks and gardens. Their exact places and sizes are made up.
 
